@@ -1,0 +1,16 @@
+name: Compilar Medallo Mor RP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MedalloMor.pwn'
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar compilador
+        run: |
+          echo "Preparando Medallo Mor RP"
