@@ -5,21 +5,64 @@ on:
   push:
     paths:
       - 'MedalloMor.pwn'
+      - 'pawno/include/**'
+      - 'include/**'
       - '.github/workflows/compilar.yml'
 
 jobs:
   compilar:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Descargar codigo
+      - name: Descargar GM
         uses: actions/checkout@v4
 
-      - name: Preparar compilador
+      - name: Instalar dependencias
         run: |
+          sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y wget unzip
+          sudo apt-get install -y git cmake make gcc gcc-multilib g++-multilib
 
-      - name: Compilar Pawn
+      - name: Descargar compilador Pawn
         run: |
-          echo "Preparando compilacion..."
-          echo "Falta configurar el compilador Pawn de SA-MP."
+          git clone https://github.com/pawn-lang/compiler.git pawn-compiler
+
+      - name: Construir compilador
+        run: |
+          cd pawn-compiler
+          mkdir build
+          cd build
+          cmake ../source/compiler -DCMAKE_C_FLAGS=-m32 -DCMAKE_BUILD_TYPE=Release
+          make -j2
+
+      - name: Compilar Medallo Mor
+        run: |
+          COMPILER=$(find pawn-compiler/build -type f -name pawncc | head -n 1)
+
+          if [ -z "$COMPILER" ]; then
+            echo "ERROR: No se encontro pawncc"
+            exit 1
+          fi
+
+          chmod +x "$COMPILER"
+
+          ARGS=()
+
+          if [ -d "pawno/include" ]; then
+            ARGS+=("-ipawno/include")
+          fi
+
+          if [ -d "include" ]; then
+            ARGS+=("-iinclude")
+          fi
+
+          "$COMPILER" "MedalloMor.pwn" "${ARGS[@]}" -o"MedalloMor.amx"
+
+          test -s MedalloMor.amx
+
+      - name: Guardar archivo AMX
+        uses: actions/upload-artifact@v4
+        with:
+          name: Medallo-Mor-RP-AMX
+          path: MedalloMor.amx
+          if-no-files-found: error
