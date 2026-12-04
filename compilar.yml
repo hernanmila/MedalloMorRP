@@ -1,0 +1,25 @@
+name: Compilar Medallo Mor RP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MedalloMor.pwn'
+      - '.github/workflows/compilar.yml'
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar compilador
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+
+      - name: Compilar Pawn
+        run: |
+          echo "Preparando compilacion..."
+          echo "Falta configurar el compilador Pawn de SA-MP."
